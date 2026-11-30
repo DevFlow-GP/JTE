@@ -5,8 +5,10 @@
 
     PYTHON_VERSION   .python-version, else config.python_version, else 3.12
     PACKAGE_MANAGER  env.PYTHON_PACKAGE_MANAGER (install_dependencies)
-    START_COMMAND    job parameter START_COMMAND, else the Procfile's web:
-                     line, else "python main.py" / "python app.py"
+    START_COMMAND    job parameter START_COMMAND (the project's "Start command"
+                     in DevFlow), else the Procfile's web: line, else
+                     "python main.py" / "python app.py", else the repo's only
+                     .py file at the top level
     PORT             job parameter PORT, else 8000
 
   Returns: [file: <Dockerfile path>, args: [NAME: value, ...]]
@@ -55,6 +57,16 @@ String start_command() {
             return "python ${entry}"
         }
     }
-    error "Don't know how to start this app: set the START_COMMAND job parameter " +
-          "(e.g. \"uvicorn main:app --host 0.0.0.0 --port \$PORT\") or add a Procfile with a web: line."
+    // A one-file app, whatever the file is called.
+    List<String> scripts = sh(
+        script: "find . -maxdepth 1 -type f -name '*.py' ! -name setup.py ! -name conftest.py | sed 's|^\\./||'",
+        returnStdout: true
+    ).trim().readLines()
+    if (scripts.size() == 1) {
+        echo "No START_COMMAND given; starting the app with 'python ${scripts[0]}' (the repo's only .py file)."
+        return "python ${scripts[0]}"
+    }
+    error "Don't know how to start this app. Set its Start command in the project's settings on DevFlow " +
+          "(e.g. \"python server.py\" or \"uvicorn main:app --host 0.0.0.0 --port \$PORT\"), " +
+          "or add a Procfile with a web: line, or name the entry file main.py or app.py."
 }

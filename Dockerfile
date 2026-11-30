@@ -29,9 +29,11 @@ RUN set -eu; \
     gitleaks version
 # Semgrep: in its own venv (Debian blocks pip installs into the system Python).
 # Rules come from libraries/semgrep/resources/rules, not from semgrep.dev.
+# setuptools<81: Semgrep's opentelemetry dependency imports pkg_resources, which
+# Python 3.12+ venvs no longer include and newer setuptools releases drop.
 ARG SEMGREP_VERSION=1.100.0
 RUN python3 -m venv /opt/semgrep \
-    && /opt/semgrep/bin/pip install --no-cache-dir "semgrep==${SEMGREP_VERSION}" \
+    && /opt/semgrep/bin/pip install --no-cache-dir "semgrep==${SEMGREP_VERSION}" "setuptools<81" \
     && ln -s /opt/semgrep/bin/semgrep /usr/local/bin/semgrep \
     && semgrep --version
 USER jenkins

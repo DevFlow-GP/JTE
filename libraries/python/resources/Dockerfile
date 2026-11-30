@@ -22,6 +22,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PORT=${PORT} \
     START_COMMAND=${START_COMMAND}
 
+# Debian security fixes land before the official python image is rebuilt;
+# without this, trivy_image_scan fails on base-image CVEs that already have a fix.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 COPY . .
 
