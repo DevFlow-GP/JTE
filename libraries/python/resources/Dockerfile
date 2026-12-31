@@ -49,5 +49,6 @@ RUN useradd --create-home --uid 10001 app && chown -R app:app /app
 USER app
 
 EXPOSE ${PORT}
-# START_COMMAND is read when the container starts, so $PORT inside it works.
-CMD ["sh", "-c", "exec $START_COMMAND"]
+# START_COMMAND is read when the container starts. eval fills in variables inside
+# it, such as $PORT; without eval the app would receive the literal text "$PORT".
+CMD ["sh", "-c", "eval \"exec $START_COMMAND\""]
