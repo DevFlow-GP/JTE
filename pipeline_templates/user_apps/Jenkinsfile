@@ -52,11 +52,14 @@ node {
         trivy_fs_scan()
     }
     devflow_stage('Package') {
-        registry_login {        // Docker Hub for now; gcp's Artifact Registry later
-            build_image()
-            trivy_image_scan()   // gate: nothing is pushed unless this passes
+        artifact_registry_select('user-apps')
+        build_image()
+        trivy_image_scan()      // gate: nothing is pushed unless this passes
+        artifact_registry_login('user-apps') {      // only now: no user code runs from here on
             push_image()
         }
     }
-    // TODO Deploy: run the image as a container on GCP once the account exists
+    devflow_stage('Deploy') {
+        cloud_run_deploy()
+    }
 }

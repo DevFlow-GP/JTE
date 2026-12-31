@@ -1,6 +1,6 @@
 /*
   push_image: push env.IMAGE_REF (set by build_image) to the registry.
-  Call it inside the same registry_login block, after trivy_image_scan,
+  Call it inside artifact_registry_login, after trivy_image_scan,
   so only images that passed the gate get pushed.
 */
 void call() {

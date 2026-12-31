@@ -9,7 +9,8 @@
     GIT_BRANCH          branch to build
     GIT_CREDENTIALS_ID  Jenkins credential for a private repo; empty for public ones
     APP_NAME            the app name, unique across DevFlow, a DNS label:
-                        image tag now; Helm release and hostname later
+                        image name and Cloud Run service (app-<APP_NAME>),
+                        so at most 45 characters
     DEVFLOW_PROJECT_ID  projects.id, for reports back to DevFlow
     START_COMMAND       optional: how the container starts the app, e.g.
                         "uvicorn main:app --host 0.0.0.0 --port $PORT"
@@ -28,10 +29,6 @@
         api_url = 'https://api.devflow.example'     // TODO
         token_credentials_id = 'devflow-api-token'
     }
-    dockerhub {                                     // temporary, until GCP's Artifact Registry
-        credentials_id = 'dockerhub-credentials'
-        repository = 'malakwagdy/devflow'
-    }
     semgrep
     gitleaks {
         fail_on_findings = true
@@ -40,9 +37,11 @@
         severity = 'HIGH,CRITICAL'
         fail_on_findings = true
     }
-    helm {
-        chart = 'oci://europe-west1-docker.pkg.dev/TODO-gcp-project/charts/devflow-app'
-        domain = 'apps.devflow.example'             // TODO
+    cloud_run {
+        region = 'europe-west1'
+        app_account = 'devflow-app@devflow-gp.iam.gserviceaccount.com'
+        memory = '512Mi'
+        max_instances = 2
     }
 }
 
