@@ -1,11 +1,28 @@
 /*
-  artifact_registry_login: let docker/pack push to an Artifact Registry repo.
+  artifact_registry_login: let docker push to an Artifact Registry repo, for the
+  steps inside the block only. Includes gcp_auth.
 
-      artifact_registry_login('user-apps')
+      artifact_registry_login('user-apps') {
+          build_image()
+          trivy_image_scan()
+          push_image()
+      }
 
   Sets: env.REGISTRY = "<region>-docker.pkg.dev/<project_id>/<repo>"
 */
-void call(String repo) {
-    // TODO: sh "gcloud auth configure-docker ${config.region}-docker.pkg.dev --quiet"
-    //       env.REGISTRY = "${config.region}-docker.pkg.dev/${config.project_id}/${repo}"
+void call(String repo, Closure body) {
+    String host = "${config.region}-docker.pkg.dev"
+    String dockerConfig = "${pwd(tmp: true)}/docker-config"
+    env.REGISTRY = "${host}/${config.project_id}/${repo}"
+
+    gcp_auth {
+        withEnv(["DOCKER_CONFIG=${dockerConfig}"]) {
+            try {
+                sh "gcloud auth print-access-token | docker login --username oauth2accesstoken --password-stdin https://${host}"
+                body()
+            } finally {
+                sh "rm -rf '${dockerConfig}'"
+            }
+        }
+    }
 }

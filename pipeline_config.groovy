@@ -10,8 +10,9 @@ jte {
 
 @merge libraries {
     gcp {
-        project_id = 'TODO-gcp-project'
+        project_id = 'devflow-gp'
+        project_number = '427284719599'       // gcloud projects describe devflow-gp --format='value(projectNumber)'
         region = 'europe-west1'
-        credentials_id = 'gcp-jenkins-sa'
+        deploy_account = 'devflow-deploy@devflow-gp.iam.gserviceaccount.com'
     }
 }
