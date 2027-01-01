@@ -5,6 +5,9 @@
   and passes these parameters on every build. The list is the contract with
   the backend (Website/backend/app/services/jenkins_jobs.py); change both together.
 
+    ACTION              deploy (default) | delete. A delete takes the app offline
+                        and removes its images; it needs only APP_NAME and
+                        DEVFLOW_PROJECT_ID
     GIT_REPO_URL        repo to check out (git_checkout)
     GIT_BRANCH          branch to build
     GIT_CREDENTIALS_ID  Jenkins credential for a private repo; empty for public ones
@@ -26,7 +29,6 @@
 @merge libraries {
     git
     devflow_api {
-        api_url = 'https://api.devflow.example'     // TODO
         token_credentials_id = 'devflow-api-token'
     }
     semgrep
@@ -50,5 +52,6 @@ template_methods {
     install_dependencies
     lint
     unit_test
+    app_start_check         // part of the docker library
     prepare_dockerfile      // default Dockerfile for repos without one
 }

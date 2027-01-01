@@ -1,38 +1,15 @@
-// /*
-//   Template for every user app. The child tier (go, node, python, dockerfile)
-//   decides which libraries implement install_dependencies/lint/unit_test
-//   and build_image/push_image.
-// */
-// node {
-//     devflow_stage('Checkout') {
-//         git_checkout();
-//     }
-//     devflow_stage('Build') {
-//         install_dependencies()
-//     }
-//     devflow_stage('Test') {
-//         lint()
-//         unit_test()
-//     }
-//     devflow_stage('Security Scan') {
-//         gitleaks_scan()
-//         semgrep_scan()
-//         trivy_fs_scan()
-//     }
-//     devflow_stage('Package') {
-//         gcp_auth()
-//         artifact_registry_login('user-apps')
-//         build_image()
-//         trivy_image_scan()   // gate: nothing is pushed unless this passes
-//         push_image()
-//     }
-//     devflow_stage('Deploy') {
-//         helm_lint()
-//         helm_deploy()
-//     }
-// }
-
+/*
+  Template for every user app. The child tier (python, dockerfile, ...) decides
+  which libraries implement lint, install_dependencies, unit_test and build_image.
+*/
 node {
+    if (params.ACTION == 'delete') {
+        // A plain stage: the website lists every devflow_stage on the New Project form.
+        stage('Delete deployment') {
+            cloud_run_delete()
+        }
+        return
+    }
     devflow_stage('Checkout') {
         env.GIT_COMMIT = git_checkout().GIT_COMMIT
     }
@@ -41,7 +18,6 @@ node {
     }
     devflow_stage('Build') {
         install_dependencies()
-        sh 'echo "manager=$PYTHON_PACKAGE_MANAGER run=$PYTHON_RUN"; ls .venv/bin | head'   // debug, remove later
     }
     devflow_stage('Test') {
         unit_test()
@@ -55,6 +31,7 @@ node {
         artifact_registry_select('user-apps')
         build_image()
         trivy_image_scan()      // gate: nothing is pushed unless this passes
+        app_start_check()       // gate: an app that stops right away isn't pushed
         artifact_registry_login('user-apps') {      // only now: no user code runs from here on
             push_image()
         }
