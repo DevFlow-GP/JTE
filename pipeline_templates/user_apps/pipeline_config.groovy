@@ -29,7 +29,6 @@
 @merge libraries {
     git
     devflow_api {
-        api_url = 'https://api.devflow.example'     // TODO
         token_credentials_id = 'devflow-api-token'
     }
     semgrep
