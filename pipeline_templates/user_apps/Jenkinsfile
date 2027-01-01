@@ -33,6 +33,13 @@
 // }
 
 node {
+    if (params.ACTION == 'delete') {
+        // A plain stage: the website lists every devflow_stage on the New Project form.
+        stage('Delete deployment') {
+            cloud_run_delete()
+        }
+        return
+    }
     devflow_stage('Checkout') {
         env.GIT_COMMIT = git_checkout().GIT_COMMIT
     }

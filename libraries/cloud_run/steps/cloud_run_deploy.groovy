@@ -12,7 +12,7 @@ void call() {
     if (!env.IMAGE_REF) {
         error 'cloud_run_deploy: env.IMAGE_REF is not set, run build_image and push_image first.'
     }
-    String service = service_name(env.APP_NAME)
+    String service = cloud_run_service_name(env.APP_NAME)
 
     // Values go through the environment, not the command line, so none of
     // them can break the shell.
@@ -50,17 +50,4 @@ void call() {
     // The DevFlow build page can read this line from the console log, like
     // "Stage skipped" (until report_deployment sends it).
     echo "[DevFlow] App URL: ${env.APP_URL}"
-}
-
-// Cloud Run names must start with a letter and have at most 49 characters.
-// DevFlow's app names may start with a digit, so every service gets a prefix.
-String service_name(String app) {
-    if (!app) {
-        error 'cloud_run_deploy: APP_NAME job parameter is missing.'
-    }
-    String name = "app-${app}"
-    if (name.length() > 49) {
-        error "cloud_run_deploy: the app name '${app}' is too long for Cloud Run. Use at most 45 characters."
-    }
-    return name
 }
