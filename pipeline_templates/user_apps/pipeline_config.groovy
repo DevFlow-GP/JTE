@@ -52,5 +52,6 @@ template_methods {
     install_dependencies
     lint
     unit_test
+    app_start_check         // part of the docker library
     prepare_dockerfile      // default Dockerfile for repos without one
 }

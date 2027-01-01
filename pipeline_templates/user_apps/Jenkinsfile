@@ -31,6 +31,7 @@ node {
         artifact_registry_select('user-apps')
         build_image()
         trivy_image_scan()      // gate: nothing is pushed unless this passes
+        app_start_check()       // gate: an app that stops right away isn't pushed
         artifact_registry_login('user-apps') {      // only now: no user code runs from here on
             push_image()
         }
